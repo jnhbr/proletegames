@@ -10,7 +10,7 @@ Adresse: https://jnhbr.github.io/proletegames/?c=CODE · Repo `jnhbr/proletegame
 - Beim ersten Öffnen: «Wie heisst du?». Angezeigt wird der Vorname, bei gleichen Vornamen mit so vielen Buchstaben des Nachnamens wie nötig (`namenSetzen`).
 
 - Laufende Spiele sehen alle. Rangliste, Statistik und «Gespielt» zeigen nur Spiele, bei denen man selbst dabei war (`dabei`/`gewertet` in games.js); in Proleteferie zählt alles.
-- Favoriten: `personen/<ich>.fav` + `favZeit`, nur diese Namen stehen beim Spielstart, Rest über «Alle anzeigen».
+- Favoriten: `personen/<ich>.fav` + `favZeit`, nur diese Namen stehen beim Spielstart, Rest über «Alle anzeigen». Wer nichts gespeichert hat, bekommt den Standard `personen/<id>.std` (Liste `std` in der Datendatei, gesetzt mit `anlegen.mjs`).
 - «Teilen» oben rechts: QR-Code (auf dem Gerät gezeichnet, auch offline) und Link. Menü (Name ändern usw.) über den Titel.
 
 ## Abgleich mit Proleteferie (`../proleteferie/abgleich.js`)
@@ -28,7 +28,7 @@ Adresse: https://jnhbr.github.io/proletegames/?c=CODE · Repo `jnhbr/proletegame
 Lokale Datenbank: `/opt/homebrew/opt/openjdk@17/bin/java -jar ~/.cache/firebase/emulators/cloud-firestore-emulator-*.jar --host 127.0.0.1 --port 8085 --rules ../pflanzis/firestore.rules`, dann `node anlegen.mjs privat/test.json --emu` und in `Projekte/` `python3 -m http.server 8792 --bind 127.0.0.1`. Beide Apps mit `?emu` öffnen.
 
 ## Icon
-Bild von ChatGPT (`design/ober-chatgpt.png`, Vorlage: echte Karte «Schellen-Ober» und Schelle der Schellen-Ass), das MST-Logo setzt `design/_bauen/icon.py` unverändert ein und erzeugt alle Grössen (`/usr/bin/python3 icon.py`). `beni.py` stellt die Figur frei für unten auf der Startseite (`beni.webp`; bei Änderung `?2` in app.js und sw.js erhöhen). Gemini lehnt Bilder nach Vorlage ab.
+Bild von ChatGPT (`design/ober-chatgpt.png`, Vorlage: echte Karte «Schellen-Ober» und Schelle der Schellen-Ass), das MST-Logo setzt `design/_bauen/icon.py` unverändert ein und erzeugt alle Grössen (`/usr/bin/python3 icon.py`). `beni.py` stellt die Figur frei für unten auf der Startseite (`beni.webp`; bei Änderung `?2` in app.js und sw.js erhöhen; in games.js und beiden sw.js). Gemini lehnt Bilder nach Vorlage ab.
 
 ## Sicherung
 Der Worker von Proleteferie sichert auch diese Sammlung stündlich: `node ../proleteferie/worker/sicherung.mjs liste CODE`.

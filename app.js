@@ -66,7 +66,7 @@ function neuePerson(zweck) {
   if (p) toast(`${p.voll} gibt es schon`);
   else {
     p = { id: 'g' + gUid(), vor, nach };
-    const fav = zweck !== 'ich' && ichP()?.fav;
+    const fav = zweck !== 'ich' && favIds();
     fb.db.doc(`${pfad()}/personen/${p.id}`).set({ vor, nach, seit: Date.now() }).catch(fehler);
     S.info = { ...S.info, personen: namenSetzen([...personen(), p]) };
     if (fav) favSpeichern([...fav, p.id]);
@@ -77,11 +77,13 @@ function neuePerson(zweck) {
 }
 
 /* ---------- Favoriten ---------- */
-// Wer beim Spielstart zur Auswahl steht, jeder für sich: personen/<ich>.fav (Liste) und .favZeit. Ohne Liste stehen alle da
+// Wer beim Spielstart zur Auswahl steht, jeder für sich: personen/<ich>.fav (Liste) und .favZeit.
+// Ohne eigene Liste gilt der Standard: alle mit personen/<id>.std (gesetzt mit anlegen.mjs). Gibt es keinen, stehen alle da
 const ichP = () => personen().find(p => p.id === ichId());
-const favNeu = () => { const i = ichP(); return i?.fav ? personen().filter(p => (p.seit || 0) > (i.favZeit || 0) && !i.fav.includes(p.id) && p.id !== i.id) : []; };
-window.gFav = () => { const i = ichP(); return i?.fav ? new Set([i.id, ...i.fav]) : null; };
-window.gFavKnopf = () => `<button class="g-favknopf" data-a="fav" data-von="spiel">Favoriten bearbeiten${favNeu().length ? ` · ${favNeu().length} neu` : ''}</button>`;
+const favIds = () => { const i = ichP(); if (!i) return null; if (i.fav) return i.fav; const std = personen().filter(p => p.std).map(p => p.id); return std.length ? std : null; };
+const favNeu = () => { const i = ichP(), f = favIds(); return f ? personen().filter(p => (p.seit || 0) > (i.favZeit || 0) && !f.includes(p.id) && p.id !== i.id) : []; };
+window.gFav = () => { const f = favIds(); return f ? new Set([ichId(), ...f]) : null; };
+window.gFavKnopf = () => `<button class="g-favknopf" data-a="fav" data-von="spiel"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/></svg><span>Favoriten bearbeiten</span>${favNeu().length ? `<b>${favNeu().length} neu</b>` : ''}</button>`;
 let FV = null;
 function favSpeichern(liste) {
   const id = ichId(), patch = { fav: liste, favZeit: Date.now() }; if (!id) return;
@@ -103,7 +105,6 @@ function favZeichnen() {
 
 /* ---------- Ansicht ---------- */
 window.gamesAppKopf = () => `<header class="kopf"><button class="trip" data-a="menu"><span class="ueber">${esc(pname(ichId()))}</span><span class="tname">Proletegames</span></button><button class="rand-knopf" data-a="teile">Teilen</button></header>${navigator.onLine ? '' : '<div class="offline">Offline · Runden werden gespeichert und später abgeglichen</div>'}`;
-window.gamesFuss = '<img class="beni" src="beni.webp?2" alt="" width="1170" height="1073" decoding="sync">';
 function rKopf(titel, unter, zurueck = 'games') {
   return `<header class="kopf r-kopf"><button class="zurueck" data-a="ansicht" data-v="${zurueck}" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="trip"><span class="ueber">${esc(unter || 'Proletegames')}</span><span class="tname ohne">${esc(titel)}</span></div></header>`;

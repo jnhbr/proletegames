@@ -1,4 +1,4 @@
-const C='proletegames-v5';
+const C='proletegames-v6';
 const P='../proleteferie/';
 const F=['./','index.html','app.js','manifest.json','icon-192.png','icon-512.png','apple-touch-icon.png','beni.webp?2',P+'config.js',P+'games.js',P+'reise.css',...['rosen','eicheln','schellen','schilten'].map(t=>P+`img/jass/${t}.webp?2`)];
 const FB=['app','firestore'].map(f=>`https://www.gstatic.com/firebasejs/10.12.0/firebase-${f}-compat.js`).concat('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js');
