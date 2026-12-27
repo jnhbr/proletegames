@@ -101,6 +101,10 @@ button.g-zeile,button.g-zeile *,button.q-zeile,button.q-zeile *{-webkit-touch-ca
 /* QR-Code zum Teilen */
 .qr{width:230px;margin:18px auto 8px;background:#fff;padding:14px;min-height:230px}
 .qr svg{display:block;width:100%;height:auto}
+/* Beni Böppel ganz unten, so breit wie der Bildschirm, läuft nach unten aus */
+.beni{display:block;border-radius:26px 26px 0 0;width:calc(100% + 32px);height:auto;margin:36px -16px calc(-90px - env(safe-area-inset-bottom));-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent);pointer-events:none}
+/* Favoriten */
+.g-favknopf{display:block;margin-top:12px;padding:8px 0;color:var(--grau);font:600 14px/1 var(--fliess);text-decoration:underline;text-underline-offset:4px}
 /* Namen */
 .n-wer{padding-top:calc(env(safe-area-inset-top) + 28px)}
 .n-karte{display:block;width:112px;height:112px;border-radius:22px;margin-bottom:20px}

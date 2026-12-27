@@ -66,16 +66,44 @@ function neuePerson(zweck) {
   if (p) toast(`${p.voll} gibt es schon`);
   else {
     p = { id: 'g' + gUid(), vor, nach };
+    const fav = zweck !== 'ich' && ichP()?.fav;
     fb.db.doc(`${pfad()}/personen/${p.id}`).set({ vor, nach, seit: Date.now() }).catch(fehler);
     S.info = { ...S.info, personen: namenSetzen([...personen(), p]) };
+    if (fav) favSpeichern([...fav, p.id]);
   }
   if (zweck === 'ich') { ls.set('pf_ich_' + S.code, p.id); suche = ''; schliesse(); render(); scrollTo(0, 0); }
   else if (zweck === 'spiel' && GN) { if (!GN.liste.includes(p.id)) GN.liste.unshift(p.id); if (!GN.spieler.includes(p.id)) GN.spieler.push(p.id); gnZeichnen(); }
   else { schliesse(); render(); }
 }
 
+/* ---------- Favoriten ---------- */
+// Wer beim Spielstart zur Auswahl steht, jeder für sich: personen/<ich>.fav (Liste) und .favZeit. Ohne Liste stehen alle da
+const ichP = () => personen().find(p => p.id === ichId());
+const favNeu = () => { const i = ichP(); return i?.fav ? personen().filter(p => (p.seit || 0) > (i.favZeit || 0) && !i.fav.includes(p.id) && p.id !== i.id) : []; };
+window.gFav = () => { const i = ichP(); return i?.fav ? new Set([i.id, ...i.fav]) : null; };
+window.gFavKnopf = () => `<button class="g-favknopf" data-a="fav" data-von="spiel">Favoriten bearbeiten${favNeu().length ? ` · ${favNeu().length} neu` : ''}</button>`;
+let FV = null;
+function favSpeichern(liste) {
+  const id = ichId(), patch = { fav: liste, favZeit: Date.now() }; if (!id) return;
+  S.info = { ...S.info, personen: personen().map(p => p.id === id ? { ...p, ...patch } : p) };
+  fb.db.doc(`${pfad()}/personen/${id}`).update(patch).catch(fehler);
+}
+function favSheet(von) { FV = { von, an: window.gFav() || new Set(personen().map(p => p.id)), neu: favNeu().map(p => p.id) }; favZeichnen(); }
+function favZeichnen() {
+  const box = S.sheet?.dataset.typ === 'fav' ? S.sheet.querySelector('.sheet') : sheet('', { typ: 'fav' }), ich = ichId();
+  const chip = p => `<button class="chip ${FV.an.has(p.id) ? 'an' : ''}" data-a="fav-um" data-id="${p.id}">${esc(p.name)}</button>`;
+  const andere = personen().filter(p => p.id !== ich), neu = andere.filter(p => FV.neu.includes(p.id));
+  box.innerHTML = `${kopfS('Favoriten')}<p class="text">Gelbe Namen stehen beim Spielstart zur Auswahl. Das gilt nur für dich, die anderen findest du dort unter «Alle anzeigen».</p>
+    ${neu.length ? `<span class="lab">Neu dabei</span><div class="chips">${neu.map(chip).join('')}</div>` : ''}
+    <span class="lab">${FV.an.size - (FV.an.has(ich) ? 1 : 0)} von ${andere.length} ausgewählt</span>
+    <div class="chips">${andere.filter(p => !neu.includes(p)).map(chip).join('')}</div>
+    <div class="reihe" style="margin-top:14px"><button class="chip g-neuname" data-a="fav-alle">Alle</button><button class="chip g-neuname" data-a="fav-keine">Keine</button></div>
+    <button class="btn gelb" data-a="fav-ok">Speichern</button>`;
+}
+
 /* ---------- Ansicht ---------- */
 window.gamesAppKopf = () => `<header class="kopf"><button class="trip" data-a="menu"><span class="ueber">${esc(pname(ichId()))}</span><span class="tname">Proletegames</span></button><button class="rand-knopf" data-a="teile">Teilen</button></header>${navigator.onLine ? '' : '<div class="offline">Offline · Runden werden gespeichert und später abgeglichen</div>'}`;
+window.gamesFuss = '<img class="beni" src="beni.webp" alt="" width="1171" height="1167" decoding="sync">';
 function rKopf(titel, unter, zurueck = 'games') {
   return `<header class="kopf r-kopf"><button class="zurueck" data-a="ansicht" data-v="${zurueck}" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="trip"><span class="ueber">${esc(unter || 'Proletegames')}</span><span class="tname ohne">${esc(titel)}</span></div></header>`;
@@ -99,6 +127,7 @@ function menu() {
   const ich = personen().find(p => p.id === ichId());
   sheet(`${kopfS(esc(ich?.voll || ''))}
     <button class="btn gelb" data-a="n-fenster">Neuen Namen hinzufügen</button>
+    <button class="btn" data-a="fav" data-von="menu">Favoriten bearbeiten</button>
     <button class="btn leise" data-a="n-andere">Ich bin nicht ${esc(ich?.vor || '')}</button>`, { typ: 'menu' });
 }
 const nameFenster = zweck => sheet(`${kopfS('Neuer Name')}<p class="text">Angezeigt wird nur der Vorname, bei gleichen Vornamen mit dem Anfang des Nachnamens.</p>${neuFelder(zweck)}`, { typ: 'name' });
@@ -149,6 +178,11 @@ document.addEventListener('click', e => {
     case 'n-ich': ls.set('pf_ich_' + S.code, el.dataset.id); suche = ''; render(); scrollTo(0, 0); break;
     case 'n-andere': ls.del('pf_ich_' + S.code); schliesse(); S.ansicht = 'games'; render(); scrollTo(0, 0); break;
     case 'n-dazu': neuePerson(el.dataset.zweck); break;
+    case 'fav': favSheet(el.dataset.von); break;
+    case 'fav-um': FV.an.has(el.dataset.id) ? FV.an.delete(el.dataset.id) : FV.an.add(el.dataset.id); favZeichnen(); break;
+    case 'fav-alle': FV.an = new Set(personen().map(p => p.id)); favZeichnen(); break;
+    case 'fav-keine': FV.an = new Set([ichId()]); favZeichnen(); break;
+    case 'fav-ok': favSpeichern([...FV.an]); if (FV.von === 'spiel' && GN) { GN.alle = false; gnZeichnen(); } else { schliesse(); toast('Favoriten gespeichert'); } break;
     case 'n-fenster': nameFenster('liste'); break;
     case 'g-neuname': nameFenster('spiel'); break;
     case 'c-ok': { const c = codeAus($('#c-link').value); c ? oeffne(c) : toast('Dieser Link stimmt nicht'); break; }
