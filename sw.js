@@ -1,6 +1,6 @@
-const C='proletegames-v3';
+const C='proletegames-v4';
 const P='../proleteferie/';
-const F=['./','index.html','app.js','manifest.json','icon-192.png','icon-512.png','apple-touch-icon.png','beni.webp',P+'config.js',P+'games.js',P+'reise.css',...['rosen','eicheln','schellen','schilten'].map(t=>P+`img/jass/${t}.webp?2`)];
+const F=['./','index.html','app.js','manifest.json','icon-192.png','icon-512.png','apple-touch-icon.png','beni.webp?2',P+'config.js',P+'games.js',P+'reise.css',...['rosen','eicheln','schellen','schilten'].map(t=>P+`img/jass/${t}.webp?2`)];
 const FB=['app','firestore'].map(f=>`https://www.gstatic.com/firebasejs/10.12.0/firebase-${f}-compat.js`).concat('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js');
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all([...F.map(f=>c.add(f).catch(()=>{})),...FB.map(u=>fetch(new Request(u,{mode:'no-cors'})).then(r=>c.put(u,r)).catch(()=>{}))])));self.skipWaiting()});
 // Nur eigene alte Speicher löschen: Proleteferie liegt auf derselben Adresse

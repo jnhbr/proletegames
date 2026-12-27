@@ -103,7 +103,7 @@ function favZeichnen() {
 
 /* ---------- Ansicht ---------- */
 window.gamesAppKopf = () => `<header class="kopf"><button class="trip" data-a="menu"><span class="ueber">${esc(pname(ichId()))}</span><span class="tname">Proletegames</span></button><button class="rand-knopf" data-a="teile">Teilen</button></header>${navigator.onLine ? '' : '<div class="offline">Offline · Runden werden gespeichert und später abgeglichen</div>'}`;
-window.gamesFuss = '<img class="beni" src="beni.webp" alt="" width="1171" height="1167" decoding="sync">';
+window.gamesFuss = '<img class="beni" src="beni.webp?2" alt="" width="1170" height="1073" decoding="sync">';
 function rKopf(titel, unter, zurueck = 'games') {
   return `<header class="kopf r-kopf"><button class="zurueck" data-a="ansicht" data-v="${zurueck}" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="trip"><span class="ueber">${esc(unter || 'Proletegames')}</span><span class="tname ohne">${esc(titel)}</span></div></header>`;
