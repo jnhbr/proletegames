@@ -75,7 +75,7 @@ function neuePerson(zweck) {
 }
 
 /* ---------- Ansicht ---------- */
-window.gamesAppKopf = () => `<header class="kopf"><div class="trip"><span class="ueber">MST</span><span class="tname ohne">Proletegames</span></div><button class="rand-knopf" data-a="menu">${esc(pname(ichId()))}</button></header>${navigator.onLine ? '' : '<div class="offline">Offline · Runden werden gespeichert und später abgeglichen</div>'}`;
+window.gamesAppKopf = () => `<header class="kopf"><button class="trip" data-a="menu"><span class="ueber">${esc(pname(ichId()))}</span><span class="tname">Proletegames</span></button><button class="rand-knopf" data-a="teile">Teilen</button></header>${navigator.onLine ? '' : '<div class="offline">Offline · Runden werden gespeichert und später abgeglichen</div>'}`;
 function rKopf(titel, unter, zurueck = 'games') {
   return `<header class="kopf r-kopf"><button class="zurueck" data-a="ansicht" data-v="${zurueck}" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="trip"><span class="ueber">${esc(unter || 'Proletegames')}</span><span class="tname ohne">${esc(titel)}</span></div></header>`;
@@ -98,15 +98,29 @@ const appLink = () => `${location.origin}${location.pathname.replace(/index\.htm
 function menu() {
   const ich = personen().find(p => p.id === ichId());
   sheet(`${kopfS(esc(ich?.voll || ''))}
-    <button class="btn gelb" data-a="teile">Link teilen</button>
-    <button class="btn" data-a="n-fenster">Neuen Namen hinzufügen</button>
+    <button class="btn gelb" data-a="n-fenster">Neuen Namen hinzufügen</button>
     <button class="btn leise" data-a="n-andere">Ich bin nicht ${esc(ich?.vor || '')}</button>`, { typ: 'menu' });
 }
 const nameFenster = zweck => sheet(`${kopfS('Neuer Name')}<p class="text">Angezeigt wird nur der Vorname, bei gleichen Vornamen mit dem Anfang des Nachnamens.</p>${neuFelder(zweck)}`, { typ: 'name' });
-async function teilen() {
+function teilen() {
+  sheet(`${kopfS('Teilen')}
+    <p class="text">Code scannen lassen oder den Link schicken. Wer ihn öffnet, ist dabei.</p>
+    <div class="qr" id="qr"></div>
+    <button class="btn gelb" data-a="linkteile">Link senden</button>
+    <button class="btn" data-a="linkkopiere">Link kopieren</button>`, { typ: 'teile' });
+  zeigeQR(appLink());
+}
+// Der QR-Code wird auf dem Handy gezeichnet, der Link geht an keinen Dienst
+async function zeigeQR(url) {
+  try {
+    if (!window.qrcode) await ladeSkript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js');
+    const q = qrcode(0, 'M'); q.addData(url); q.make(); const el = $('#qr'); if (el) el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  } catch { $('#qr')?.remove(); }
+}
+async function linkTeile(kopiere) {
   const url = appLink();
-  if (navigator.share) { try { await navigator.share({ title: 'Proletegames', url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  navigator.clipboard?.writeText(url).then(() => toast('Link kopiert'), () => toast(url));
+  if (!kopiere && navigator.share) { try { await navigator.share({ title: 'Proletegames', url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); toast('Link kopiert'); } catch { prompt('Link kopieren:', url); }
 }
 
 /* ---------- Gedrückt halten auf einem Spiel: löschen ---------- */
@@ -130,6 +144,8 @@ document.addEventListener('click', e => {
     case 'ansicht': S.ansicht = el.dataset.v; S.runde = S.wahl = false; S.mp = S.edit = null; render(); scrollTo(0, 0); break;
     case 'menu': menu(); break;
     case 'teile': teilen(); break;
+    case 'linkteile': linkTeile(); break;
+    case 'linkkopiere': linkTeile(true); break;
     case 'n-ich': ls.set('pf_ich_' + S.code, el.dataset.id); suche = ''; render(); scrollTo(0, 0); break;
     case 'n-andere': ls.del('pf_ich_' + S.code); schliesse(); S.ansicht = 'games'; render(); scrollTo(0, 0); break;
     case 'n-dazu': neuePerson(el.dataset.zweck); break;

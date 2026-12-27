@@ -9,6 +9,8 @@ Adresse: https://jnhbr.github.io/proletegames/?c=CODE · Repo `jnhbr/proletegame
 - Daten: Firestore meine-r, `proletegames/<code>/personen/<id>` (`vor`, `nach`; Mitglieder `m<Nr>`, selbst Hinzugefügte `g…`) und `/spiele/<id>`. Regeln in `../pflanzis/firestore.rules`.
 - Beim ersten Öffnen: «Wie heisst du?». Angezeigt wird der Vorname, bei gleichen Vornamen mit so vielen Buchstaben des Nachnamens wie nötig (`namenSetzen`).
 
+- «Teilen» oben rechts: QR-Code (auf dem Gerät gezeichnet, auch offline) und Link. Menü (Name ändern usw.) über den Titel.
+
 ## Abgleich mit Proleteferie (`../proleteferie/abgleich.js`)
 - Trip-Feld `info.games = {code, key}`. Jedes Spiel des Trips wird als Kopie `spiele/f_<id>` mit `trip` (Name) und `tripKey` geschrieben, Personen übersetzt über `info.gamesZu` oder einen eindeutigen Namen. Der Trip-Code steht nie in Proletegames (dort hängen Abrechnung und Buchungen dran).
 - Kopien sind in Proletegames nur zum Ansehen, ändern geht im Trip. Laufende Runden werden erst nach dem Speichern kopiert.
